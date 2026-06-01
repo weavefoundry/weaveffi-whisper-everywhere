@@ -1,0 +1,10 @@
+name: whisper_dart_smoke
+description: Minimal headless check that the generated Dart binding reaches the native core.
+publish_to: none
+version: 0.0.0
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+dependencies:
+  ffi: ^2.1.0
+  weaveffi:
+    path: ../../generated/dart

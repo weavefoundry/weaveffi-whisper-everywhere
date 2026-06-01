@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/whisper-core"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/weavefoundry/weaveffi-whisper-everywhere"
+
+# A small release profile tuned for the native core: whisper.cpp is the hot
+# path, so optimize hard but keep panic=unwind (the FFI layer relies on
+# `catch_unwind` to keep the C ABI boundary sound).
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

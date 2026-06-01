@@ -1,0 +1,39 @@
+[package]
+name = "whisper-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Thin Rust shim that links whisper.cpp and implements the WeaveFFI stable C ABI"
+publish = false
+
+[lib]
+# Named `weaveffi` so the cdylib is `libweaveffi.{dylib,so,dll}` — exactly the
+# default library name every WeaveFFI-generated consumer looks for (the Dart
+# `dart:ffi` loader, the Node `binding.gyp`'s `-lweaveffi`, etc.). This is the
+# one native core that all three apps load.
+#
+# `cdylib` -> libweaveffi.{dylib,so,dll}
+# `rlib`   -> lets the examples/tests drive the same code in-process.
+name = "weaveffi"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The stable WeaveFFI C ABI runtime (error struct, string/byte helpers, the
+# `export_runtime!` macro). Pinned to the same 0.7.0 the generator targets.
+#
+# This points at the sibling WeaveFFI checkout so the demo always matches the
+# locally installed generator. To build the repo standalone, swap this for the
+# crates.io release:  weaveffi-abi = "0.7.0"
+weaveffi-abi = { path = "../../../../weaveffi/crates/weaveffi-abi" }
+
+# The thin shim over whisper.cpp. whisper-rs vendors and statically links the
+# MIT-licensed whisper.cpp C/C++ engine and builds it with cmake.
+whisper-rs = "0.16"
+
+# Minimal WAV decoder so `transcribe_file` can accept a 16 kHz mono .wav path.
+hound = "3.5"
+
+[dev-dependencies]
+# Used by the `transcribe` example / smoke test.
+hound = "3.5"

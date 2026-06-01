@@ -1,0 +1,31 @@
+<Page navigatingTo="onNavigatingTo" xmlns="http://schemas.nativescript.org/tns.xsd">
+    <ActionBar title="whisper · NativeScript" />
+
+    <GridLayout rows="auto, auto, auto, auto, auto, *" padding="16" rowSpacing="10">
+        <StackLayout row="0" backgroundColor="#22222e" borderRadius="12" padding="12">
+            <Label text="NATIVE CORE (N-API → C ABI → whisper.cpp)" color="#888" fontSize="11" />
+            <Label text="{{ coreVersion }}" color="#d7d7e0" textWrap="true" fontFamily="monospace" />
+        </StackLayout>
+
+        <TextField row="1" hint="/abs/path/to/models/ggml-tiny.en.bin"
+                   text="{{ modelPath }}" autocapitalizationType="none"
+                   backgroundColor="#22222e" color="#fff" padding="12" borderRadius="10" />
+
+        <Button row="2" text="Transcribe bundled jfk.wav" tap="{{ onTranscribe }}"
+                isEnabled="{{ !busy }}" backgroundColor="#6C5CE7" color="#fff"
+                borderRadius="10" />
+
+        <Label row="3" text="{{ status }}" color="#9aa" fontSize="12" textWrap="true" />
+
+        <Label row="4" text="{{ fullText }}" color="#fff" fontSize="16" textWrap="true" />
+
+        <ListView row="5" items="{{ segments }}">
+            <ListView.itemTemplate>
+                <StackLayout padding="8">
+                    <Label text="{{ startMs + '–' + endMs + ' ms' }}" color="#6C5CE7" fontSize="11" />
+                    <Label text="{{ text }}" color="#e7e7ee" textWrap="true" />
+                </StackLayout>
+            </ListView.itemTemplate>
+        </ListView>
+    </GridLayout>
+</Page>

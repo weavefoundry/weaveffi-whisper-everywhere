@@ -1,0 +1,49 @@
+# --- Native core (Rust) ---
+rust/target/
+**/*.rs.bk
+
+# --- Models & large binaries (fetched via scripts/fetch-model.sh) ---
+models/*.bin
+assets/*.wav
+
+# --- Generated native artifacts copied next to apps ---
+**/*.dylib
+**/*.so
+**/*.dll
+**/*.node
+
+# --- WeaveFFI generator cache (incremental-gen hashes, not source) ---
+generated/.weaveffi-cache/
+
+# --- Node / JS ---
+node_modules/
+.expo/
+dist/
+*.tsbuildinfo
+npm-debug.*
+yarn-error.*
+
+# --- Flutter / Dart ---
+apps/flutter/.dart_tool/
+apps/flutter/build/
+apps/flutter/.flutter-plugins
+apps/flutter/.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# --- NativeScript ---
+apps/nativescript/platforms/
+apps/nativescript/hooks/
+apps/nativescript/node_modules/
+
+# --- macOS / IDE ---
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# --- Xcode / CocoaPods (mobile builds) ---
+**/Pods/
+**/*.xcworkspace/xcuserdata/
+**/DerivedData/

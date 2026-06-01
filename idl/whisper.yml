@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/weavefoundry/weaveffi/main/weaveffi.schema.json
+#
+# weaveffi-whisper-everywhere — single source of truth.
+#
+# This one IDL is compiled by `weaveffi generate` into bindings for every
+# target language. The Rust shim in `rust/crates/whisper-core` implements the
+# matching `weaveffi_whisper_*` C ABI symbols on top of whisper.cpp, and all
+# three demo apps (React Native, Flutter, NativeScript) call into the exact
+# same native core through these definitions.
+#
+# Design notes:
+#   * Models and transcripts are exposed as opaque `handle`s (u64 registry
+#     ids) rather than structs-with-collections. This keeps the generated
+#     surface trivially portable to every target (no nested list/struct
+#     marshalling) and mirrors whisper.cpp's own context-handle model.
+#   * Audio is accepted either as a 16 kHz mono WAV file path or as a raw
+#     little-endian f32 PCM byte buffer, so each app can feed whichever it has.
+version: "0.3.0"
+modules:
+  - name: whisper
+    structs:
+      - name: ModelInfo
+        doc: Static metadata describing a loaded whisper model.
+        fields:
+          - name: path
+            type: string
+          - name: multilingual
+            type: bool
+          - name: vocab_size
+            type: i32
+          - name: audio_ctx
+            type: i32
+    functions:
+      - name: version
+        doc: Return the whisper.cpp / system build string for the linked core.
+        params: []
+        return: string
+
+      - name: load_model
+        doc: >-
+          Load a ggml whisper model from disk and return an opaque handle.
+          The handle must be released with free_model.
+        params:
+          - name: model_path
+            type: string
+        return: handle
+
+      - name: model_info
+        doc: Return static metadata for a loaded model handle.
+        params:
+          - name: model
+            type: handle
+        return: ModelInfo
+
+      - name: free_model
+        doc: Release a model handle and its native context.
+        params:
+          - name: model
+            type: handle
+        return: bool
+
+      - name: transcribe_file
+        doc: >-
+          Transcribe a 16 kHz mono WAV file with the given model. Returns an
+          opaque transcript handle. Pass a null/empty language to auto-detect.
+        params:
+          - name: model
+            type: handle
+          - name: wav_path
+            type: string
+          - name: language
+            type: "string?"
+        return: handle
+
+      - name: transcript_language
+        doc: Detected (or forced) language code, e.g. "en".
+        params:
+          - name: transcript
+            type: handle
+        return: string
+
+      - name: transcript_full_text
+        doc: The full concatenated transcript text.
+        params:
+          - name: transcript
+            type: handle
+        return: string
+
+      - name: transcript_duration_ms
+        doc: Total audio duration in milliseconds.
+        params:
+          - name: transcript
+            type: handle
+        return: i64
+
+      - name: transcript_segment_count
+        doc: Number of timestamped segments in the transcript.
+        params:
+          - name: transcript
+            type: handle
+        return: i32
+
+      - name: transcript_segment_text
+        doc: Text of the segment at the given index.
+        params:
+          - name: transcript
+            type: handle
+          - name: index
+            type: i32
+        return: string
+
+      - name: transcript_segment_start_ms
+        doc: Start timestamp (ms) of the segment at the given index.
+        params:
+          - name: transcript
+            type: handle
+          - name: index
+            type: i32
+        return: i64
+
+      - name: transcript_segment_end_ms
+        doc: End timestamp (ms) of the segment at the given index.
+        params:
+          - name: transcript
+            type: handle
+          - name: index
+            type: i32
+        return: i64
+
+      - name: free_transcript
+        doc: Release a transcript handle.
+        params:
+          - name: transcript
+            type: handle
+        return: bool
